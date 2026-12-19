@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Verification</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#08090b;color:#eee;
+ font-family:Arial,sans-serif;
+ min-height:100vh;display:grid;place-items:center;padding:20px;
+}
+.card{
+ width:100%;max-width:560px;padding:28px;
+ background:#111216;border:1px solid #292a30;border-radius:12px;
+}
+.top,.bottom,.progress-head{
+ display:flex;justify-content:space-between;
+ font-family:monospace;font-size:11px;color:#85858c;
+}
+.top{padding-bottom:20px;border-bottom:1px solid #292a30}
+.online{color:#80d9a8}
+.label{font:10px monospace;color:#85858c;letter-spacing:2px;margin:30px 0 18px}
+h1{font-size:clamp(35px,9vw,50px);letter-spacing:-2px}
+.desc{font-size:13px;line-height:1.8;color:#92939b;margin-top:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.item{padding:15px;background:#090a0c;border:1px solid #292a30}
+.item small{display:block;color:#777;font:10px monospace;margin-bottom:9px}
+.item strong{font:12px monospace;font-weight:400}
+.green{color:#80d9a8}
+.progress{margin-top:28px}
+.track{height:3px;background:#292a30;margin-top:12px}
+.bar{height:100%;width:0;background:#a5b8a9;transition:width .4s}
+.logs{margin-top:25px;background:#090a0c;padding:15px;min-height:120px;
+ font:11px/2 monospace;color:#888;overflow-wrap:anywhere}
+.logs span{color:#80d9a8}
+.bottom{margin-top:22px}
+.reveal{animation:fade .8s ease}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:400px){.card{padding:20px}.item{padding:11px}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+ <div class="top">
+  <span>N / SYSTEM</span>
+  <span class="online">● SYSTEM ONLINE</span>
+ </div>
+ <div class="label">IDENTITY INFRASTRUCTURE / 01</div>
+ <h1>Domain<br>Verification</h1>
+ <p class="desc">Establishing a secure connection and validating domain identity.</p>
+
+ <div class="grid">
+  <div class="item"><small>CONNECTION</small><strong class="green">ESTABLISHED</strong></div>
+  <div class="item"><small>PROTOCOL</small><strong>TLS / 1.3</strong></div>
+  <div class="item"><small>IDENTITY</small><strong id="identity">PENDING</strong></div>
+  <div class="item"><small>SESSION</small><strong>ACTIVE</strong></div>
+ </div>
+
+ <div class="progress">
+  <div class="progress-head"><span id="stage">INITIALIZING</span><span id="pct">00%</span></div>
+  <div class="track"><div class="bar" id="bar"></div></div>
+ </div>
+ <div class="logs" id="logs">[SYS] Initializing verification engine...</div>
+ <div class="bottom"><span>NODE: GLOBAL-01</span><span>SESSION ACTIVE</span></div>
+</main>
+
+<script>
+const steps=[
+ [12,"RESOLVING NETWORK","DNS records synchronized"],
+ [27,"ESTABLISHING CONNECTION","Secure channel established"],
+ [43,"VALIDATING CERTIFICATE","Certificate chain inspected"],
+ [61,"CHECKING DOMAIN IDENTITY","Identity parameters processed"],
+ [78,"VERIFYING INTEGRITY","Integrity checks completed"],
+ [91,"FINALIZING SESSION","Session parameters prepared"],
+ [100,"VERIFICATION COMPLETE","All verification stages completed"]
+];
+
+let i=0;
+const $=id=>document.getElementById(id);
+
+function run(){
+ if(i>=steps.length)return;
+ const [value,name,message]=steps[i++];
+ $("bar").style.width=value+"%";
+ $("pct").textContent=String(value).padStart(2,"0")+"%";
+ $("stage").textContent=name;
+ $("identity").textContent=value===100?"VERIFIED":"PROCESSING";
+ $("logs").innerHTML+=`<div>[${String(value).padStart(3,"0")}] <span>${message}</span></div>`;
+
+ if(i<steps.length){
+  setTimeout(run,1000);
+ }else{
+  setTimeout(reveal,3500);
+ }
+}
+
+function reveal(){
+ $("card").innerHTML=`
+ <div class="top"><span>N / SYSTEM</span><span class="online">● COMPLETE</span></div>
+ <div class="label">SYSTEM NOTIFICATION / 404</div>
+ <div class="reveal">
+  <div style="font-size:60px;margin:30px 0">💀</div>
+  <h1>ACCESS<br>GRANTED.</h1>
+  <p class="desc">Your verification has been completed successfully.</p>
+  <div class="logs" style="margin-top:30px">
+   <span>[SYSTEM]</span>
+   <div id="message">Processing final response...</div>
+  </div>
+ </div>
+ <div class="bottom"><span>NODE: GLOBAL-01</span><span>SESSION CLOSED</span></div>`;
+
+ setTimeout(()=>{
+  const msg=$("message");
+  if(msg)msg.textContent="Bro, you really thought this was important? 💀";
+ },2200);
+}
+
+setTimeout(run,900);
+</script>
+</body>
+</html>
